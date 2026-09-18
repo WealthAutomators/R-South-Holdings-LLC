@@ -1,28 +1,35 @@
+import Image from "next/image";
 import Link from "next/link";
 import { promotionalBanner } from "@/data/homepage";
-import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 
 export function PromotionalBanner() {
   return (
-    <section className="py-12 md:py-16">
-      <Container>
-        <div className="relative overflow-hidden rounded-xl shadow-md">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-purple-900" />
-          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5" />
-          <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-white/5" />
-          <div className="absolute right-1/4 top-1/2 h-32 w-32 -translate-y-1/2 rotate-45 bg-accent/10" />
-          <div className="relative flex flex-col items-start justify-center p-8 md:p-12 lg:p-16">
-            <h2 className="text-2xl font-semibold tracking-tight text-white md:text-3xl lg:text-4xl">
-              {promotionalBanner.title}
-            </h2>
-            <p className="mt-4 max-w-xl text-white/85 leading-relaxed">{promotionalBanner.description}</p>
-            <Button asChild size="lg" variant="accent" className="mt-8">
+    <section className="relative min-h-[48vh] overflow-hidden md:min-h-[56vh]">
+      <Image
+        src={promotionalBanner.image}
+        alt={promotionalBanner.title}
+        fill
+        className="object-cover"
+        sizes="100vw"
+      />
+      <div className="absolute inset-0 bg-foreground/50" />
+      <div className="relative flex min-h-[48vh] items-center md:min-h-[56vh]">
+        <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
+          <div className="max-w-xl text-primary-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-primary-foreground/75">
+              Thoughtful Essentials
+            </p>
+            <h2 className="mt-4 font-display text-4xl md:text-5xl">{promotionalBanner.title}</h2>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-primary-foreground/85">
+              {promotionalBanner.description}
+            </p>
+            <Button asChild size="lg" className="mt-8 bg-card text-foreground hover:bg-muted">
               <Link href={promotionalBanner.buttonLink}>{promotionalBanner.buttonText}</Link>
             </Button>
           </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

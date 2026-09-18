@@ -10,6 +10,7 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import { SearchBar } from "@/components/navbar/search-bar";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -18,22 +19,22 @@ export function Navbar() {
   const { wishlist } = useWishlist();
 
   return (
-    <header className="border-b border-border bg-white">
+    <header className="border-b border-border bg-card">
       <Container>
-        <div className="flex h-14 items-center gap-4 lg:h-16">
-          <Link href="/" className="flex shrink-0 items-center">
+        <div className="flex h-16 items-center gap-6 lg:h-[4.5rem]">
+          <Link href="/" className="flex shrink-0 items-center" aria-label={company.name}>
             <Image
               src="/logo/logo.svg"
               alt={company.name}
-              width={220}
+              width={240}
               height={44}
               priority
-              className="h-10 w-auto sm:h-11 lg:h-12"
+              className="h-9 w-auto sm:h-10"
             />
           </Link>
 
-          <nav className="hidden flex-1 justify-center lg:flex">
-            <ul className="flex items-center gap-0.5">
+          <nav className="hidden flex-1 justify-center xl:flex">
+            <ul className="flex items-center gap-1">
               {navigationLinks.map((link) => (
                 <li
                   key={link.href}
@@ -43,17 +44,17 @@ export function Navbar() {
                 >
                   <Link
                     href={link.href}
-                    className="rounded-lg px-3 py-2 text-sm font-medium text-foreground/85 transition-colors hover:bg-primary/5 hover:text-primary"
+                    className="px-3 py-2 text-[13px] font-medium uppercase tracking-[0.12em] text-foreground/80 transition-colors hover:text-foreground"
                   >
                     {link.label}
                   </Link>
                   {link.children && activeDropdown === link.label && (
-                    <div className="absolute left-0 top-full z-50 mt-1 min-w-[210px] rounded-xl border border-border bg-white py-1.5 shadow-lg">
+                    <div className="absolute left-0 top-full z-50 min-w-[220px] border border-border bg-card py-2">
                       {link.children.map((child) => (
                         <Link
                           key={child.href}
                           href={child.href}
-                          className="block px-3 py-2 text-sm text-foreground hover:bg-muted hover:text-primary"
+                          className="block px-4 py-2 text-sm text-foreground/80 hover:bg-muted hover:text-foreground"
                         >
                           {child.label}
                         </Link>
@@ -65,62 +66,77 @@ export function Navbar() {
             </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
-            <Button variant="ghost" size="icon" asChild className="relative h-9 w-9">
+          <div className="ml-auto hidden w-56 lg:block xl:w-64">
+            <SearchBar />
+          </div>
+
+          <div className="ml-auto flex items-center gap-0.5 lg:ml-2">
+            <Button variant="ghost" size="icon" asChild className="relative h-10 w-10">
               <Link href="/wishlist" aria-label="Wishlist">
                 <Heart className="h-[18px] w-[18px]" />
                 {wishlist.length > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-sm bg-accent px-1 text-[10px] font-medium text-accent-foreground">
                     {wishlist.length}
                   </span>
                 )}
               </Link>
             </Button>
 
-            <Button variant="ghost" size="icon" asChild className="h-9 w-9">
-              <Link href="/profile" aria-label="Log in">
+            <Button variant="ghost" size="icon" asChild className="h-10 w-10">
+              <Link href="/profile" aria-label="Account">
                 <User className="h-[18px] w-[18px]" />
               </Link>
             </Button>
 
-            <Button variant="ghost" size="icon" asChild className="relative h-9 w-9">
+            <Button variant="ghost" size="icon" asChild className="relative h-10 w-10">
               <Link href="/cart" aria-label="Cart">
                 <ShoppingBag className="h-[18px] w-[18px]" />
                 {itemCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-sm bg-primary px-1 text-[10px] font-medium text-primary-foreground">
                     {itemCount}
                   </span>
                 )}
               </Link>
             </Button>
 
-            <Button variant="ghost" size="icon" className="h-9 w-9 lg:hidden" onClick={() => setMobileOpen(!mobileOpen)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-10 w-10 xl:hidden"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            >
               {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
             </Button>
           </div>
         </div>
       </Container>
 
+      <div className="border-t border-border bg-background px-4 py-2 lg:hidden">
+        <SearchBar />
+      </div>
+
       {mobileOpen && (
-        <div className="border-t border-border bg-white lg:hidden">
-          <Container className="py-3">
-            <ul className="space-y-0.5">
+        <div className="border-t border-border bg-card xl:hidden">
+          <Container className="py-4">
+            <ul className="space-y-1">
               {navigationLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
+                    className="block px-2 py-2.5 text-sm font-medium uppercase tracking-[0.12em] hover:bg-muted"
                     onClick={() => setMobileOpen(false)}
                   >
                     {link.label}
                   </Link>
                   {link.children && (
-                    <ul className="ml-3 mt-0.5 space-y-0.5 border-l border-border pl-3">
+                    <ul className="ml-3 space-y-0.5 border-l border-border pl-3">
                       {link.children.map((child) => (
                         <li key={child.href}>
                           <Link
                             href={child.href}
-                            className="block rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-primary"
+                            className="block px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
                             onClick={() => setMobileOpen(false)}
                           >
                             {child.label}

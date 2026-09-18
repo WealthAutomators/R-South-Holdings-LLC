@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { products as allProducts } from "@/data/products";
-import { sortOptions } from "@/data/homepage";
+import { sortOptions, southEditSlugs } from "@/data/homepage";
 import { Product } from "@/types";
 import { getEffectivePrice } from "@/data/products";
 import { Container } from "@/components/ui/container";
@@ -14,6 +14,7 @@ import { ShopSidebar } from "@/components/shop/shop-sidebar";
 import { SlidersHorizontal } from "lucide-react";
 
 const ITEMS_PER_PAGE = 12;
+const PRICE_MAX = 250;
 
 function sortProducts(items: Product[], sort: string): Product[] {
   const sorted = [...items];
@@ -35,13 +36,15 @@ export function ShopContent() {
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
   const initialCategory = searchParams.get("category") || "";
+  const initialCollection = searchParams.get("collection") || "";
   const initialSale = searchParams.get("sale") === "true";
 
   const [search, setSearch] = useState(initialSearch);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     initialCategory ? [initialCategory] : []
   );
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 150]);
+  const [collection] = useState(initialCollection);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, PRICE_MAX]);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [saleOnly, setSaleOnly] = useState(initialSale);
   const [sort, setSort] = useState("featured");
@@ -50,6 +53,10 @@ export function ShopContent() {
 
   const filteredProducts = useMemo(() => {
     let result = allProducts;
+
+    if (collection === "south-edit") {
+      result = result.filter((p) => southEditSlugs.includes(p.slug as (typeof southEditSlugs)[number]));
+    }
 
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -79,7 +86,7 @@ export function ShopContent() {
     }
 
     return sortProducts(result, sort);
-  }, [search, selectedCategories, priceRange, inStockOnly, saleOnly, sort]);
+  }, [search, selectedCategories, priceRange, inStockOnly, saleOnly, sort, collection]);
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
   const paginatedProducts = filteredProducts.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
@@ -110,8 +117,17 @@ export function ShopContent() {
   return (
     <Container className="py-8 md:py-12">
       <div className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight">Shop</h1>
-        <p className="mt-2 text-muted-foreground">{filteredProducts.length} products</p>
+        <h1 className="font-display text-4xl tracking-tight">
+          {collection === "south-edit" ? "The South Edit" : "Shop"}
+        </h1>
+        <p className="mt-2 text-muted-foreground">
+          {collection === "south-edit"
+            ? "A short list of pieces for the house this season."
+            : `${filteredProducts.length} products`}
+        </p>
+        {collection !== "south-edit" ? null : (
+          <p className="mt-1 text-sm text-muted-foreground">{filteredProducts.length} products</p>
+        )}
       </div>
 
       <div className="flex gap-8">
@@ -166,7 +182,7 @@ export function ShopContent() {
                 onClick={() => {
                   setSearch("");
                   setSelectedCategories([]);
-                  setPriceRange([0, 150]);
+                  setPriceRange([0, PRICE_MAX]);
                   setInStockOnly(false);
                   setSaleOnly(false);
                   setPage(1);

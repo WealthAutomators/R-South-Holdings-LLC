@@ -34,11 +34,6 @@ export default function AboutPage() {
               The catalog is small on purpose. Nothing here is meant to shout. The point is a quieter
               kind of store — practical, considered, and comfortable to live with.
             </p>
-            <p className="mt-4">
-              {company.address.street}
-              <br />
-              {company.address.city}, {company.address.state} {company.address.zip}
-            </p>
           </PageSection>
         </div>
 

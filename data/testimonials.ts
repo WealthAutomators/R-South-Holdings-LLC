@@ -13,7 +13,7 @@ export const testimonials: Testimonial[] = [
     name: "Andrew M.",
     rating: 5,
     text: "Five stars for the Pour-Over Coffee Set. Great build quality, and features like the countertop brewing work exactly as promised.",
-    location: "Ambler, PA",
+    location: "Austin, TX",
   },
   {
     id: "3",
